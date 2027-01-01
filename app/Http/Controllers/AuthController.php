@@ -51,7 +51,7 @@ class AuthController extends Controller
             'username' => $validated['username'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'study_program' => $validated['study_program'],
+            'study_program' => $validated['study_program'] ?? null,
             'full_name' => $validated['username'], // Default to username if not provided
         ]);
 
