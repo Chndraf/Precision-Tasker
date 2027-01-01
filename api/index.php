@@ -1,17 +1,13 @@
 <?php
 
-// Error handling untuk debugging
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
-error_reporting(E_ALL);
+ini_set('display_errors', '0');
+ini_set('display_startup_errors', '0');
+ini_set('log_errors', '1');
 
-// Cek apakah vendor/autoload.php ada
-if (!file_exists(__DIR__ . '/../vendor/autoload.php')) {
+if (!is_file(__DIR__ . '/../vendor/autoload.php')) {
+    error_log('Precision Tasker: Composer autoloader is missing.');
     http_response_code(500);
-    die(json_encode([
-        'error' => 'Composer dependencies not installed',
-        'message' => 'Run: composer install'
-    ]));
+    exit('Internal Server Error');
 }
 
 // Pastikan direktori writeable /tmp tersedia untuk Laravel di environment Vercel
@@ -41,13 +37,8 @@ putenv('APP_SERVICES_CACHE=/tmp/bootstrap/cache/services.php');
 // Jalankan aplikasi Laravel via public/index.php
 try {
     require __DIR__ . '/../public/index.php';
-} catch (\Throwable $e) {
+} catch (\Throwable $error) {
+    error_log('Precision Tasker bootstrap failed: ' . $error::class);
     http_response_code(500);
-    echo json_encode([
-        'error' => 'Application Error',
-        'message' => $e->getMessage(),
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => explode("\n", $e->getTraceAsString())
-    ], JSON_PRETTY_PRINT);
+    echo 'Internal Server Error';
 }
